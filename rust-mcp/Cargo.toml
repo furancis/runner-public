@@ -5,9 +5,9 @@ edition = "2024"
 rust-version = "1.89"
 publish = false
 
-[features]
-default = ["embedded-decisions"]
-embedded-decisions = ["dep:decision-layer"]
+[lints.rust]
+# Retain the upstream source gates for the omitted embedded Decision Layer.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("embedded-decisions"))'] }
 
 [dependencies]
 agent-surfaces-adapter = { path = "vendor/agent-surfaces-adapter" }
@@ -15,7 +15,6 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 tungstenite = { version = "0.28", default-features = false, features = ["handshake", "native-tls"] }
 tokio-tungstenite = { version = "0.28", default-features = false, features = ["native-tls"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
-decision-layer = { path = "../universal/linux/decision-layer", optional = true }
 rmcp = { version = "=3.9.0", default-features = false, features = ["server", "transport-io", "transport-streamable-http-server"] }
 axum = "0.8"
 subtle = "2.6"

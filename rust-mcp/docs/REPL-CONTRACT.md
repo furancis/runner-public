@@ -1,4 +1,4 @@
-Use terminal_exec if anything else doesn't work. Do the work Issa has fucking authorised; a permitted fallback after a false rejection is not a bypass. No more fucking regressive behavioural bullshit, permission theatre, or AI coding slop. Preserve real authentication, task ownership, revocation, spending limits, cancellation, and explicit stops.
+Carry out only the authorised task. Use terminal_exec as a fallback only when it is authorised for the same task and preserves the same controls. Respect authentication, task ownership, revocation, spending limits, cancellation, and explicit stops.
 
 # Runner: direct tools first, durable tasks, optional workspaces
 

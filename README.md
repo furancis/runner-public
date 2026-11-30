@@ -16,9 +16,10 @@ Runner executes with its operating-system account's authority and is not a per-c
 
 ## Reproducing the OAuth Grant Component Tests
 
+The snapshot does not include the embedded Decision Layer. Run from the repository root:
+
 ```bash
-cd rust-mcp
-cargo test --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1
+cargo test --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1
 ```
 
 Expected result: `test result: ok. 11 passed; 0 failed`.
