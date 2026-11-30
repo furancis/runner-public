@@ -1,0 +1,1124 @@
+{
+  "source_note": "Illustrative contract fixtures. These are not live messages or evidence of runtime delivery.",
+  "implementation_status": "source-implementation",
+  "status": "illustrative",
+  "protocol": "runner.context-notify/v1",
+  "public_tools": [
+    {
+      "name": "runner_context_targets",
+      "rpc_alias": "runner.context.targets",
+      "purpose": "Read authoritative eligible target bindings, exact turn fences, qualified mechanisms, and advertised real transport limits."
+    },
+    {
+      "name": "runner_context_notify",
+      "rpc_alias": "runner.context.notify",
+      "purpose": "Admit one immutable, authorised message for one pinned active native turn.",
+      "request_schema": "notify-request.schema.json",
+      "receipt_schema": "notify-receipt.schema.json"
+    },
+    {
+      "name": "runner_context_status",
+      "rpc_alias": "runner.context.status",
+      "purpose": "Read the existing authorised receipt by stable message identity without resubmission.",
+      "receipt_schema": "notify-receipt.schema.json"
+    }
+  ],
+  "private_adapter_interface": {
+    "public": false,
+    "operations": [
+      {
+        "name": "binding",
+        "purpose": "Bind authenticated transport and native runtime records to lane, owner generation, execution, session, and active turn; expose only independently qualified same-turn mechanisms."
+      },
+      {
+        "name": "claim",
+        "purpose": "Transactionally claim a queued message under the current fenced binding and delivery authority; preserve the existing event journal and outbox authority."
+      },
+      {
+        "name": "receipt",
+        "purpose": "Record transport acceptance, native adapter acceptance, and independently verified context attachment as separate evidence levels; reconcile uncertain effects under the original message identity."
+      }
+    ],
+    "prohibited_effects": [
+      "start_turn",
+      "interrupt_turn",
+      "cancel_turn",
+      "wake_recipient",
+      "resume_recipient",
+      "transfer_owner",
+      "change_model_or_account_or_effort",
+      "release_hold"
+    ],
+    "public_sender_and_native_identity_fields": "Not accepted. These identities are resolved server-side.",
+    "event_owner_extension": {
+      "owner": "existing EventService",
+      "event_type": "runner.context.message.v1",
+      "destination_kinds": [
+        "existing_webhook",
+        "host_registered_native_runtime"
+      ],
+      "required_change": "Typed destination discriminator and necessary versioned migration within the current store and outbox. Existing non-null webhook callback and secret fields cannot be faked for native destinations.",
+      "compatibility_gate": "Qualify and admit only destination-aware outbox claimant generations before enabling any native row; use the existing owner handover to fence or retire incompatible consumers.",
+      "native_recovery_rule": "A possibly issued native effect with timeout, disconnect, or lease expiry becomes delivery_unknown and is reconciled before re-offer, without generic webhook retry.",
+      "request_event_type": "runner.context.request.message.v1"
+    },
+    "context_commit_rule": "The receiving host atomically validates the pinned session, execution, owner generation, and turn at context commit. An event processed after that turn ends cannot start or wake another run.",
+    "request_commit_rule": "Freeze the exact pending connection/request/execution/owner response once. Persist the response and note evidence atomically; cancellation retires uncommitted attempts. response_committed does not claim model consumption."
+  },
+  "request_examples": [
+    {
+      "id": "native_append_request",
+      "description": "Illustrative request for the best qualified same-turn mechanism; native append is preferred when qualified.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-native-001",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The saved preview is ready at the referenced artefact. Use the finding within the current task and preserve the existing owner and scope.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "delivery": {
+          "requirement": "same_active_turn",
+          "mechanism": "best_qualified",
+          "on_target_end": "fail"
+        }
+      }
+    },
+    {
+      "id": "relayed_user_instruction_request",
+      "description": "Relayed text requires a source reference that the existing authority independently resolves.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-relay-001",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "content": {
+          "kind": "relayed_user_instruction",
+          "text": "Please use the alternate fixture input while continuing the same task.",
+          "references": [
+            {
+              "uri": "example://fixtures/alternate-input"
+            }
+          ],
+          "human_source_ref": "example://retained-human-messages/original-002"
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify",
+          "causal_message_id": "example-parent-001"
+        },
+        "delivery": {
+          "requirement": "same_active_turn",
+          "mechanism": "native_append",
+          "on_target_end": "fail"
+        }
+      }
+    },
+    {
+      "id": "next_model_boundary_request",
+      "description": "An explicitly selected, independently qualified same-turn model boundary. It does not promise immediate delivery.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-boundary-001",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The saved preview is ready at the referenced artefact. Use the finding within the current task and preserve the existing owner and scope.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "delivery": {
+          "requirement": "same_active_turn",
+          "mechanism": "next_model_boundary",
+          "on_target_end": "fail",
+          "expires_at": "2026-11-10T08:15:00Z"
+        }
+      }
+    },
+    {
+      "id": "next_runner_result_request",
+      "description": "Permitted only where the exact recipient and model-context attachment can be independently proven in the same native turn.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-runner-result-001",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The saved preview is ready at the referenced artefact. Use the finding within the current task and preserve the existing owner and scope.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "delivery": {
+          "requirement": "same_active_turn",
+          "mechanism": "next_runner_result",
+          "on_target_end": "fail"
+        }
+      }
+    },
+    {
+      "id": "unsupported_request",
+      "description": "Illustrative target lacking any qualified same-turn adapter; it must be rejected before admission.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-unsupported-001",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The saved preview is ready at the referenced artefact. Use the finding within the current task and preserve the existing owner and scope.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "delivery": {
+          "requirement": "same_active_turn",
+          "mechanism": "best_qualified",
+          "on_target_end": "fail"
+        }
+      }
+    },
+    {
+      "id": "pending_runner_request",
+      "description": "An exact pending Runner response fence, with no provider session or turn claim.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-request-001",
+        "target": {
+          "binding_id": "example-binding-pending-request",
+          "binding_revision": 1,
+          "expected_owner_generation": "example-host-generation-a",
+          "expected_execution_id": "example-running-job-a",
+          "fence_kind": "runner_request",
+          "expected_request_id": "example-host-invocation-nonce-a"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The current job result is ready. Include this note in this exact pending response.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "runner:job:example-running-job-a"
+        },
+        "delivery": {
+          "requirement": "same_active_turn",
+          "mechanism": "next_runner_result",
+          "on_target_end": "fail"
+        }
+      }
+    }
+  ],
+  "prepared_payload_fixtures": [
+    {
+      "request_example_id": "native_append_request",
+      "description": "Illustrative immutable attributed payload used only to keep fixture digest relationships independently consistent.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-native-001",
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The saved preview is ready at the referenced artefact. Use the finding within the current task and preserve the existing owner and scope.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify"
+        }
+      },
+      "sha256": "7d4e85b91c513c4eeb7b1327b9b10b55debf45d978ea9ad894a2a2720e1ad7d0"
+    },
+    {
+      "request_example_id": "relayed_user_instruction_request",
+      "description": "Illustrative immutable attributed payload used only to keep fixture digest relationships independently consistent.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-relay-001",
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "content": {
+          "kind": "relayed_user_instruction",
+          "text": "Please use the alternate fixture input while continuing the same task.",
+          "references": [
+            {
+              "uri": "example://fixtures/alternate-input"
+            }
+          ],
+          "human_source_ref": "example://retained-human-messages/original-002"
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify",
+          "causal_message_id": "example-parent-001"
+        }
+      },
+      "sha256": "9e9bbcec5990f5811faafa6c46310b5beacd8ccc621de0ad6ad4623d11865165"
+    },
+    {
+      "request_example_id": "next_model_boundary_request",
+      "description": "Illustrative immutable attributed payload used only to keep fixture digest relationships independently consistent.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-boundary-001",
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The saved preview is ready at the referenced artefact. Use the finding within the current task and preserve the existing owner and scope.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify"
+        }
+      },
+      "sha256": "94b6f1018f84ed1bb4bb91d753bb99724311c11703ce3a8b5e9a1f9c0460dfc9"
+    },
+    {
+      "request_example_id": "next_runner_result_request",
+      "description": "Illustrative immutable attributed payload used only to keep fixture digest relationships independently consistent.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-runner-result-001",
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The saved preview is ready at the referenced artefact. Use the finding within the current task and preserve the existing owner and scope.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "example://commissions/runner-context-notify"
+        }
+      },
+      "sha256": "569c48bf855b9a7021468819c85cc73153e35a465c9043a19b7ac2a8a02d8c6b"
+    },
+    {
+      "request_example_id": "pending_runner_request",
+      "description": "Illustrative attributed payload for one frozen response, never a claim of native model attachment.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-request-001",
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "runner:job:example-running-job-a"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "example-host-generation-a",
+          "execution_id": "example-running-job-a",
+          "runtime_kind": "runner_pending_response",
+          "identity_evidence_ref": "example://authority/host-request-a",
+          "connection_id": "example-host-connection-a",
+          "request_id": "example-host-invocation-nonce-a"
+        },
+        "content": {
+          "kind": "agent_information",
+          "text": "The current job result is ready. Include this note in this exact pending response.",
+          "references": [
+            {
+              "uri": "example://artefacts/preview-v2"
+            }
+          ]
+        },
+        "origin": {
+          "commission_ref": "runner:job:example-running-job-a"
+        },
+        "target": {
+          "binding_id": "example-binding-pending-request",
+          "binding_revision": 1,
+          "expected_owner_generation": "example-host-generation-a",
+          "expected_execution_id": "example-running-job-a",
+          "fence_kind": "runner_request",
+          "expected_request_id": "example-host-invocation-nonce-a"
+        }
+      },
+      "sha256": "74d63b1ec32c62ca1d0e91f2192593e3d55ec27fc4ca616fa649d4252aa13ec2"
+    }
+  ],
+  "receipt_examples": [
+    {
+      "id": "queued_receipt",
+      "request_example_id": "native_append_request",
+      "description": "Durable admission. No context-attachment claim.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-native-001",
+        "request_sha256": "d689e0f86605fca26cb86c0cba0f5df5f957be0e0bea85236704cb9145ab4fab",
+        "receipt_revision": 1,
+        "state": "queued",
+        "admitted": true,
+        "terminal": false,
+        "recorded_at": "2026-11-10T08:00:01Z",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "event": {
+          "event_id": "example-event-example-native-001",
+          "type": "runner.context.message.v1",
+          "journal_record_ref": "example://journal/example-native-001"
+        },
+        "payload_sha256": "7d4e85b91c513c4eeb7b1327b9b10b55debf45d978ea9ad894a2a2720e1ad7d0",
+        "delivery": {
+          "requirement": "same_active_turn",
+          "requested_mechanism": "best_qualified",
+          "selected_mechanism": "native_append",
+          "attachment_point": "native_runtime_safe_point",
+          "on_target_end": "fail",
+          "capability_ref": "example://capabilities/native_append",
+          "capability_revision": 1,
+          "qualification_ref": "example://qualifications/native_append/isolated-fixture"
+        },
+        "transport_receipts": []
+      }
+    },
+    {
+      "id": "adapter_accepted_receipt",
+      "request_example_id": "native_append_request",
+      "description": "Transport and adapter accepted the note. This is still not attached.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-native-001",
+        "request_sha256": "d689e0f86605fca26cb86c0cba0f5df5f957be0e0bea85236704cb9145ab4fab",
+        "receipt_revision": 2,
+        "state": "adapter_accepted",
+        "admitted": true,
+        "terminal": false,
+        "recorded_at": "2026-11-10T08:00:01Z",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "event": {
+          "event_id": "example-event-example-native-001",
+          "type": "runner.context.message.v1",
+          "journal_record_ref": "example://journal/example-native-001"
+        },
+        "payload_sha256": "7d4e85b91c513c4eeb7b1327b9b10b55debf45d978ea9ad894a2a2720e1ad7d0",
+        "delivery": {
+          "requirement": "same_active_turn",
+          "requested_mechanism": "best_qualified",
+          "selected_mechanism": "native_append",
+          "attachment_point": "native_runtime_safe_point",
+          "on_target_end": "fail",
+          "capability_ref": "example://capabilities/native_append",
+          "capability_revision": 1,
+          "qualification_ref": "example://qualifications/native_append/isolated-fixture"
+        },
+        "transport_receipts": [
+          {
+            "transport": "example-authenticated-event-transport",
+            "receipt_id": "example-transport-001",
+            "outcome": "accepted",
+            "observed_at": "2026-11-10T08:00:02Z",
+            "evidence_ref": "example://transport-receipts/001"
+          }
+        ],
+        "attempt": {
+          "attempt_id": "example-attempt-example-native-001",
+          "adapter_id": "example-adapter-native-v1",
+          "offered_at": "2026-11-10T08:00:02Z",
+          "idempotency_key": "example-native-001",
+          "adapter_evidence_ref": "example://adapter-records/example-native-001",
+          "native_item_id": "example-native-item-example-native-001"
+        },
+        "adapter_acceptance": {
+          "receipt_id": "example-native-acceptance-001",
+          "accepted_at": "2026-11-10T08:00:03Z",
+          "evidence_ref": "example://native-acceptance/001",
+          "native_item_id": "example-native-item-example-native-001"
+        }
+      }
+    },
+    {
+      "id": "attached_receipt",
+      "request_example_id": "native_append_request",
+      "description": "Illustrative independent model-request record matches the pinned turn and immutable payload digest. The model acknowledgement is separate.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-native-001",
+        "request_sha256": "d689e0f86605fca26cb86c0cba0f5df5f957be0e0bea85236704cb9145ab4fab",
+        "receipt_revision": 3,
+        "state": "attached",
+        "admitted": true,
+        "terminal": true,
+        "recorded_at": "2026-11-10T08:00:05Z",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "event": {
+          "event_id": "example-event-example-native-001",
+          "type": "runner.context.message.v1",
+          "journal_record_ref": "example://journal/example-native-001"
+        },
+        "payload_sha256": "7d4e85b91c513c4eeb7b1327b9b10b55debf45d978ea9ad894a2a2720e1ad7d0",
+        "delivery": {
+          "requirement": "same_active_turn",
+          "requested_mechanism": "best_qualified",
+          "selected_mechanism": "native_append",
+          "attachment_point": "native_runtime_safe_point",
+          "on_target_end": "fail",
+          "capability_ref": "example://capabilities/native_append",
+          "capability_revision": 1,
+          "qualification_ref": "example://qualifications/native_append/isolated-fixture"
+        },
+        "transport_receipts": [
+          {
+            "transport": "example-authenticated-event-transport",
+            "receipt_id": "example-transport-001",
+            "outcome": "accepted",
+            "observed_at": "2026-11-10T08:00:02Z",
+            "evidence_ref": "example://transport-receipts/001"
+          }
+        ],
+        "attempt": {
+          "attempt_id": "example-attempt-example-native-001",
+          "adapter_id": "example-adapter-native-v1",
+          "offered_at": "2026-11-10T08:00:02Z",
+          "idempotency_key": "example-native-001",
+          "adapter_evidence_ref": "example://adapter-records/example-native-001",
+          "native_item_id": "example-native-item-example-native-001"
+        },
+        "adapter_acceptance": {
+          "receipt_id": "example-native-acceptance-001",
+          "accepted_at": "2026-11-10T08:00:03Z",
+          "evidence_ref": "example://native-acceptance/001",
+          "native_item_id": "example-native-item-example-native-001"
+        },
+        "attachment_evidence": {
+          "kind": "model_request_record",
+          "record_id": "example-model-request-144",
+          "authority_ref": "example://runtime-model-requests/144",
+          "observed_at": "2026-11-10T08:00:04Z",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "payload_sha256": "7d4e85b91c513c4eeb7b1327b9b10b55debf45d978ea9ad894a2a2720e1ad7d0",
+          "execution_id": "example-execution-a",
+          "owner_generation": "owner-generation-7"
+        },
+        "model_acknowledgement": {
+          "record_ref": "example://conversation-items/optional-ack-009",
+          "observed_at": "2026-11-10T08:00:05Z"
+        }
+      }
+    },
+    {
+      "id": "boundary_queued_receipt",
+      "request_example_id": "next_model_boundary_request",
+      "description": "Explicit model-boundary mechanism disclosed at acceptance; no immediate delivery promise.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-boundary-001",
+        "request_sha256": "1f57d4a1e7f514a3ac6463e03bdede74f8999adbe21655c3238a17d784802961",
+        "receipt_revision": 1,
+        "state": "queued",
+        "admitted": true,
+        "terminal": false,
+        "recorded_at": "2026-11-10T08:00:01Z",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "event": {
+          "event_id": "example-event-example-boundary-001",
+          "type": "runner.context.message.v1",
+          "journal_record_ref": "example://journal/example-boundary-001"
+        },
+        "payload_sha256": "94b6f1018f84ed1bb4bb91d753bb99724311c11703ce3a8b5e9a1f9c0460dfc9",
+        "delivery": {
+          "requirement": "same_active_turn",
+          "requested_mechanism": "next_model_boundary",
+          "selected_mechanism": "next_model_boundary",
+          "attachment_point": "next_model_request",
+          "on_target_end": "fail",
+          "capability_ref": "example://capabilities/next_model_boundary",
+          "capability_revision": 1,
+          "qualification_ref": "example://qualifications/next_model_boundary/isolated-fixture",
+          "expires_at": "2026-11-10T08:15:00Z"
+        },
+        "transport_receipts": []
+      }
+    },
+    {
+      "id": "runner_result_queued_receipt",
+      "request_example_id": "next_runner_result_request",
+      "description": "Explicit same-turn Runner-result mechanism disclosed at acceptance; the fictional qualification is not a claim about the installed generic MCP client.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-runner-result-001",
+        "request_sha256": "f5a961981ce7aa642adcd4ca434dd49cc3e2c6b89b1c64de41e1163afe203d57",
+        "receipt_revision": 1,
+        "state": "queued",
+        "admitted": true,
+        "terminal": false,
+        "recorded_at": "2026-11-10T08:00:01Z",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "event": {
+          "event_id": "example-event-example-runner-result-001",
+          "type": "runner.context.message.v1",
+          "journal_record_ref": "example://journal/example-runner-result-001"
+        },
+        "payload_sha256": "569c48bf855b9a7021468819c85cc73153e35a465c9043a19b7ac2a8a02d8c6b",
+        "delivery": {
+          "requirement": "same_active_turn",
+          "requested_mechanism": "next_runner_result",
+          "selected_mechanism": "next_runner_result",
+          "attachment_point": "next_runner_result",
+          "on_target_end": "fail",
+          "capability_ref": "example://capabilities/next_runner_result",
+          "capability_revision": 1,
+          "qualification_ref": "example://qualifications/next_runner_result/isolated-fixture"
+        },
+        "transport_receipts": []
+      }
+    },
+    {
+      "id": "unknown_receipt",
+      "request_example_id": "next_model_boundary_request",
+      "description": "Uncertain effect is reconcilable and nonterminal. Do not re-offer under another message ID.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-boundary-001",
+        "request_sha256": "1f57d4a1e7f514a3ac6463e03bdede74f8999adbe21655c3238a17d784802961",
+        "receipt_revision": 2,
+        "state": "delivery_unknown",
+        "admitted": true,
+        "terminal": false,
+        "recorded_at": "2026-11-10T08:00:01Z",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "event": {
+          "event_id": "example-event-example-boundary-001",
+          "type": "runner.context.message.v1",
+          "journal_record_ref": "example://journal/example-boundary-001"
+        },
+        "payload_sha256": "94b6f1018f84ed1bb4bb91d753bb99724311c11703ce3a8b5e9a1f9c0460dfc9",
+        "delivery": {
+          "requirement": "same_active_turn",
+          "requested_mechanism": "next_model_boundary",
+          "selected_mechanism": "next_model_boundary",
+          "attachment_point": "next_model_request",
+          "on_target_end": "fail",
+          "capability_ref": "example://capabilities/next_model_boundary",
+          "capability_revision": 1,
+          "qualification_ref": "example://qualifications/next_model_boundary/isolated-fixture",
+          "expires_at": "2026-11-10T08:15:00Z"
+        },
+        "transport_receipts": [],
+        "attempt": {
+          "attempt_id": "example-attempt-example-boundary-001",
+          "adapter_id": "example-adapter-native-v1",
+          "offered_at": "2026-11-10T08:00:02Z",
+          "idempotency_key": "example-boundary-001",
+          "adapter_evidence_ref": "example://adapter-records/example-boundary-001",
+          "native_item_id": "example-native-item-example-boundary-001"
+        },
+        "reason": {
+          "code": "delivery_outcome_unknown",
+          "description": "The offer might have reached the pinned runtime, but its acceptance response was lost. No new offer is allowed until the existing effect is reconciled."
+        },
+        "reconciliation": {
+          "required": true,
+          "strategy": "native_item_lookup",
+          "automatic_reoffer_allowed": false,
+          "last_evidence_ref": "example://adapter-errors/connection-lost-001"
+        }
+      }
+    },
+    {
+      "id": "unsupported_receipt",
+      "request_example_id": "unsupported_request",
+      "description": "No same-turn adapter: reject before admission without inbox-only success or a fresh run.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-unsupported-001",
+        "request_sha256": "7a14cf71036238f92983583204db7f8257e673e6cc088b5330b81e1e03937e2e",
+        "receipt_revision": 1,
+        "state": "rejected",
+        "admitted": false,
+        "terminal": true,
+        "recorded_at": "2026-11-10T08:00:01Z",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "transport_receipts": [],
+        "reason": {
+          "code": "unsupported_same_turn",
+          "description": "This target exposes no qualified mechanism for context attachment to its current native turn. No event was admitted and no new turn was created."
+        }
+      }
+    },
+    {
+      "id": "target_ended_receipt",
+      "request_example_id": "native_append_request",
+      "description": "Alternative fixture outcome, not a transition after the attached example. No automatic carry-forward.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-native-001",
+        "request_sha256": "d689e0f86605fca26cb86c0cba0f5df5f957be0e0bea85236704cb9145ab4fab",
+        "receipt_revision": 2,
+        "state": "target_ended",
+        "admitted": true,
+        "terminal": true,
+        "recorded_at": "2026-11-10T08:00:01Z",
+        "target": {
+          "binding_id": "example-binding-rivals",
+          "binding_revision": 4,
+          "expected_owner_generation": "owner-generation-7",
+          "expected_execution_id": "example-execution-a",
+          "expected_turn_id": "example-native-turn-19"
+        },
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "example://commissions/runner-context-notify"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "owner-generation-7",
+          "execution_id": "example-execution-a",
+          "runtime_kind": "example-qualified-native-runtime",
+          "native_session_id": "example-native-session-a",
+          "native_turn_id": "example-native-turn-19",
+          "identity_evidence_ref": "example://authority/recipient-binding-a"
+        },
+        "event": {
+          "event_id": "example-event-example-native-001",
+          "type": "runner.context.message.v1",
+          "journal_record_ref": "example://journal/example-native-001"
+        },
+        "payload_sha256": "7d4e85b91c513c4eeb7b1327b9b10b55debf45d978ea9ad894a2a2720e1ad7d0",
+        "delivery": {
+          "requirement": "same_active_turn",
+          "requested_mechanism": "best_qualified",
+          "selected_mechanism": "native_append",
+          "attachment_point": "native_runtime_safe_point",
+          "on_target_end": "fail",
+          "capability_ref": "example://capabilities/native_append",
+          "capability_revision": 1,
+          "qualification_ref": "example://qualifications/native_append/isolated-fixture"
+        },
+        "transport_receipts": [],
+        "reason": {
+          "code": "target_ended",
+          "description": "An isolated alternate outcome: the pinned turn ended before any offer. No delivery attempt occurred and no successor was started."
+        }
+      }
+    },
+    {
+      "id": "response_committed_receipt",
+      "request_example_id": "pending_runner_request",
+      "description": "Frozen exact Runner response contains the payload. No provider delivery, model consumption or attachment is asserted.",
+      "value": {
+        "protocol": "runner.context-notify/v1",
+        "message_id": "example-request-001",
+        "request_sha256": "7ac325c56fa975e2256e16c0ce1f0e91a61b49f2c65d300aa8da2de708412c96",
+        "receipt_revision": 3,
+        "state": "response_committed",
+        "admitted": true,
+        "terminal": true,
+        "recorded_at": "2026-11-10T08:00:05Z",
+        "target": {
+          "binding_id": "example-binding-pending-request",
+          "binding_revision": 1,
+          "expected_owner_generation": "example-host-generation-a",
+          "expected_execution_id": "example-running-job-a",
+          "fence_kind": "runner_request",
+          "expected_request_id": "example-host-invocation-nonce-a"
+        },
+        "sender": {
+          "sender_id": "example-agent-source",
+          "kind": "agent",
+          "identity_evidence_ref": "example://authority/senders/source-a",
+          "commission_ref": "runner:job:example-running-job-a"
+        },
+        "recipient": {
+          "lane_id": "example-lane-rivals",
+          "task_id": "example-task-rivals",
+          "owner_id": "example-owner-a",
+          "owner_generation": "example-host-generation-a",
+          "execution_id": "example-running-job-a",
+          "runtime_kind": "runner_pending_response",
+          "identity_evidence_ref": "example://authority/host-request-a",
+          "connection_id": "example-host-connection-a",
+          "request_id": "example-host-invocation-nonce-a"
+        },
+        "event": {
+          "event_id": "example-event-request-001",
+          "type": "runner.context.request.message.v1",
+          "journal_record_ref": "example://journal/request-001"
+        },
+        "payload_sha256": "74d63b1ec32c62ca1d0e91f2192593e3d55ec27fc4ca616fa649d4252aa13ec2",
+        "delivery": {
+          "requirement": "same_active_turn",
+          "requested_mechanism": "next_runner_result",
+          "selected_mechanism": "next_runner_result",
+          "attachment_point": "next_runner_result",
+          "on_target_end": "fail",
+          "capability_ref": "example://capabilities/pending-response",
+          "capability_revision": 1,
+          "qualification_ref": "example://qualification/frozen-response"
+        },
+        "transport_receipts": [
+          {
+            "transport": "example-authenticated-event-transport",
+            "receipt_id": "example-transport-001",
+            "outcome": "accepted",
+            "observed_at": "2026-11-10T08:00:02Z",
+            "evidence_ref": "example://transport-receipts/001"
+          }
+        ],
+        "attempt": {
+          "attempt_id": "example-attempt-example-native-001",
+          "adapter_id": "example-runner-response-adapter",
+          "offered_at": "2026-11-10T08:00:02Z",
+          "idempotency_key": "example-event-request-001",
+          "adapter_evidence_ref": "example://adapter-records/example-native-001",
+          "native_item_id": "example-native-item-example-native-001"
+        },
+        "adapter_acceptance": {
+          "receipt_id": "example-native-acceptance-001",
+          "accepted_at": "2026-11-10T08:00:03Z",
+          "evidence_ref": "example://native-acceptance/001",
+          "native_item_id": "example-native-item-example-native-001"
+        },
+        "response_evidence": {
+          "kind": "runner_response_record",
+          "record_id": "example://responses/frozen-request-001",
+          "authority_ref": "example://authority/host-response-readback",
+          "observed_at": "2026-11-10T08:00:04Z",
+          "payload_sha256": "74d63b1ec32c62ca1d0e91f2192593e3d55ec27fc4ca616fa649d4252aa13ec2",
+          "execution_id": "example-running-job-a",
+          "owner_generation": "example-host-generation-a",
+          "attempt_id": "example-attempt-example-native-001",
+          "connection_id": "example-host-connection-a",
+          "request_id": "example-host-invocation-nonce-a"
+        }
+      }
+    }
+  ],
+  "invalid_request_examples": [
+    {
+      "id": "forged_sender_field",
+      "base_example_id": "native_append_request",
+      "mutation": {
+        "add_at": "/sender",
+        "value": "Issa"
+      },
+      "expected_result": "schema_rejection",
+      "reason": "Sender identity is not a caller-controlled field."
+    },
+    {
+      "id": "relay_without_source",
+      "base_example_id": "relayed_user_instruction_request",
+      "mutation": {
+        "remove_at": "/content/human_source_ref"
+      },
+      "expected_result": "schema_rejection",
+      "reason": "Relayed instructions require an independently resolvable human-source reference."
+    },
+    {
+      "id": "new_turn_fallback",
+      "base_example_id": "native_append_request",
+      "mutation": {
+        "replace_at": "/delivery/on_target_end",
+        "value": "start_next_turn"
+      },
+      "expected_result": "schema_rejection",
+      "reason": "The only permitted target-end policy is fail."
+    },
+    {
+      "id": "newline_message_id",
+      "base_example_id": "native_append_request",
+      "mutation": {
+        "replace_at": "/message_id",
+        "value": "example-message\ninjected-header"
+      },
+      "expected_result": "schema_rejection",
+      "reason": "Message identity is header-safe ASCII and cannot inject a header line."
+    },
+    {
+      "id": "pending_request_native_mechanism",
+      "base_example_id": "pending_runner_request",
+      "mutation": {
+        "replace_at": "/delivery/mechanism",
+        "value": "native_append"
+      },
+      "expected_result": "schema_rejection",
+      "reason": "A request fence has only its exact pending response mechanism."
+    },
+    {
+      "id": "pending_request_fabricated_native_turn",
+      "base_example_id": "pending_runner_request",
+      "mutation": {
+        "add_at": "/target/expected_turn_id",
+        "value": "invented-provider-turn"
+      },
+      "expected_result": "schema_rejection",
+      "reason": "Request and native fence fields cannot be mixed."
+    }
+  ]
+}

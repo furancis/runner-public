@@ -1,0 +1,39 @@
+{
+  "crate_path": "crates/relay-continuation",
+  "crate_tree": "33393381cc576db7f4a22edc7e72259b2461b9b8",
+  "exported_files": {
+    "AGENTS.md": "b9e03dd2ea81c9fa90fb227cf5d554cab64970bdf3e639d47f14c923c995d966",
+    "Cargo.toml": "92fd2069ce98a83a324a8297a02177d22ed688348ac83db49c1d1c1feaf6ec36",
+    "Cargo.toml.orig": "5535bed58c09efae18f653a457c57fafc9f16f5f803b3b76311ecdb37e608fb6",
+    "Cargo.workspace.toml": "dd009c909b0d3f546026d617ebb22d454a95c0fe36f33fe66e8f658c40d475c7",
+    "src/AGENTS.md": "c0f6054b44471ac1354b34177bc68b69041f3a26e84433bd29c38956068045de",
+    "src/fork_relay.rs": "0ae7bb788cb1d0f115f74178198adf198243b665e3fbc00c3af8c28c3d41efc0",
+    "src/lib.rs": "9f6aaee04e48f73ec975663a7fcdb9142ae9a53fd447f5faff2df8d01b1f36ef",
+    "src/note.rs": "044acfaed082b496208f29750227abaa848d5e9baf66dbb9d49192d7a9ea34e9",
+    "src/pricing.rs": "a35fbec3b2753b7327773cdb70c13d292f881a635bbd80513fd42175fd6a92c0",
+    "src/remote.rs": "4b5fa6dba60d91608b9aba033ba82fd203e4d1e57e4d5c5f0928427426b4d4d9",
+    "src/session_key.rs": "b004a2a85982b8cc9414afff9d6c3ce072b7b126ec08c0cbf4a1a967cbcfa51d",
+    "tests/AGENTS.md": "1c3763bf5d6bb6e5b1c8056fa25ac85a2518daa10cd0a12e2994e807c77834ea",
+    "tests/note.rs": "e13b19ba37d66a825cb554bceb64214069c7e68cf9246e7e8b9f78185ff306c7",
+    "tests/remote_exchange.rs": "b20e241ebccdbb60c6046ab774e6ce4877a77b2a51672321c50fd94ac40d0f49"
+  },
+  "repository": "https://github.com/furancis/fable5-restore-watch.git",
+  "revision": "6b573cc27e6742e2d2a97a22ba9902560baf3b12",
+  "schema": "runner.vendor-source/v1",
+  "source_files": {
+    "AGENTS.md": "b9e03dd2ea81c9fa90fb227cf5d554cab64970bdf3e639d47f14c923c995d966",
+    "Cargo.toml": "5535bed58c09efae18f653a457c57fafc9f16f5f803b3b76311ecdb37e608fb6",
+    "src/AGENTS.md": "c0f6054b44471ac1354b34177bc68b69041f3a26e84433bd29c38956068045de",
+    "src/fork_relay.rs": "0ae7bb788cb1d0f115f74178198adf198243b665e3fbc00c3af8c28c3d41efc0",
+    "src/lib.rs": "9f6aaee04e48f73ec975663a7fcdb9142ae9a53fd447f5faff2df8d01b1f36ef",
+    "src/note.rs": "044acfaed082b496208f29750227abaa848d5e9baf66dbb9d49192d7a9ea34e9",
+    "src/pricing.rs": "a35fbec3b2753b7327773cdb70c13d292f881a635bbd80513fd42175fd6a92c0",
+    "src/remote.rs": "4b5fa6dba60d91608b9aba033ba82fd203e4d1e57e4d5c5f0928427426b4d4d9",
+    "src/session_key.rs": "b004a2a85982b8cc9414afff9d6c3ce072b7b126ec08c0cbf4a1a967cbcfa51d",
+    "tests/AGENTS.md": "1c3763bf5d6bb6e5b1c8056fa25ac85a2518daa10cd0a12e2994e807c77834ea",
+    "tests/note.rs": "e13b19ba37d66a825cb554bceb64214069c7e68cf9246e7e8b9f78185ff306c7",
+    "tests/remote_exchange.rs": "b20e241ebccdbb60c6046ab774e6ce4877a77b2a51672321c50fd94ac40d0f49"
+  },
+  "transformation": "Resolve Cargo workspace package/dependency inheritance only.",
+  "workspace_manifest_sha256": "dd009c909b0d3f546026d617ebb22d454a95c0fe36f33fe66e8f658c40d475c7"
+}

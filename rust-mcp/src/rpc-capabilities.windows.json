@@ -1,0 +1,515 @@
+{
+  "rpc_schema_version": "3.2.0",
+  "mailbox_compatibility": [
+    1,
+    2,
+    3
+  ],
+  "host": "windows",
+  "allowed_roots": [
+    "A:\\",
+    "B:\\",
+    "C:\\",
+    "D:\\",
+    "E:\\",
+    "F:\\",
+    "G:\\",
+    "H:\\",
+    "I:\\",
+    "J:\\",
+    "K:\\",
+    "L:\\",
+    "M:\\",
+    "N:\\",
+    "O:\\",
+    "P:\\",
+    "Q:\\",
+    "R:\\",
+    "S:\\",
+    "T:\\",
+    "U:\\",
+    "V:\\",
+    "W:\\",
+    "X:\\",
+    "Y:\\",
+    "Z:\\"
+  ],
+  "methods": [
+    {
+      "name": "browser.tabs",
+      "access": "read",
+      "summary": "List tabs from existing local Chromium CDP.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "codex.task.read",
+      "access": "read",
+      "summary": "Read recent turns from an existing Codex Desktop task without starting a new thread.",
+      "stability": "preview",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "codex.task.send",
+      "access": "write",
+      "summary": "Send a human prompt to an existing Codex Desktop task without opening a second thread writer.",
+      "stability": "preview",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.host.describe",
+      "access": "read",
+      "summary": "Probe and describe the local DSH Web host.",
+      "stability": "preview",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.session.cancel",
+      "access": "write",
+      "summary": "Cancel a DSH turn while preserving pending inbox work.",
+      "stability": "preview",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.session.history",
+      "access": "read",
+      "summary": "Read one DSH session history window without resuming it.",
+      "stability": "preview",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.session.list",
+      "access": "read",
+      "summary": "List DSH sessions from live Web API with cold filesystem fallback.",
+      "stability": "preview",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.session.send",
+      "access": "write",
+      "summary": "Queue a human text prompt to an ordinary DSH session.",
+      "stability": "preview",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.session.steer",
+      "access": "write",
+      "summary": "Send best-effort current-turn steering to an ordinary DSH session.",
+      "stability": "preview",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.subagent.interrupt",
+      "access": "write",
+      "summary": "Interrupt a continuable DSH subagent.",
+      "stability": "preview",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.subagent.list",
+      "access": "read",
+      "summary": "List durable direct-child DSH subagents without activation.",
+      "stability": "preview",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dsh.subagent.send",
+      "access": "write",
+      "summary": "Send a human continuation to a continuable DSH subagent.",
+      "stability": "preview",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.fs.read_many",
+      "access": "read",
+      "summary": "Up to 32 independent file windows in one call with a shared byte budget.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.fs.read_range",
+      "access": "read",
+      "summary": "Bounded UTF-8 byte window or tail with stable fingerprint and continuation cursor.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.fs.read_text",
+      "access": "read",
+      "summary": "Read bounded UTF-8 text from Windows drives.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.fs.stat_many",
+      "access": "read",
+      "summary": "Metadata of up to 32 exact C:/D: paths without reading contents",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.fs.write_text",
+      "access": "write",
+      "summary": "Atomically write UTF-8 text.",
+      "stability": "stable",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.process.list",
+      "access": "read",
+      "summary": "List filtered local processes.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.process.start_hidden",
+      "access": "write",
+      "summary": "Start a hidden process.",
+      "stability": "stable",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.process.stop",
+      "access": "write",
+      "summary": "Stop a process by PID.",
+      "stability": "stable",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.screenshot.capture",
+      "access": "read",
+      "summary": "Capture desktop or monitor.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.snapshot",
+      "access": "read",
+      "summary": "Return host health.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "machine.window.list",
+      "access": "read",
+      "summary": "List visible top-level windows.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "runner.capabilities",
+      "access": "read",
+      "summary": "Capabilities of this actual MCP server; not blanket subscription-policy claims.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "runner.job.results",
+      "access": "read",
+      "summary": "Read up to 32 existing job results with one shared wait budget; never resubmits.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "runner.paths",
+      "access": "read",
+      "summary": "Actual runtime/interpreter paths; repository names are not local paths",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "runner.ping",
+      "access": "read",
+      "summary": "Cheap MCP response and bounded resident-heartbeat observation.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "voice.command",
+      "access": "write",
+      "summary": "Control the existing /voice owner or explicitly create/preview a custom API voice.",
+      "stability": "preview",
+      "mcp_pro_read_surface": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "voice.describe",
+      "access": "read",
+      "summary": "Describe existing /voice routes, authentication presence and Runner commands.",
+      "stability": "preview",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "voice.feed",
+      "access": "read",
+      "summary": "Read bounded voice events without acknowledging or advancing a hidden cursor.",
+      "stability": "preview",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "voice.prepare",
+      "access": "read",
+      "summary": "Prepare an exact existing-scheduler manifest; never starts audio by itself.",
+      "stability": "preview",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "voice.state",
+      "access": "read",
+      "summary": "Return process-level Yellowbird/Vox state.",
+      "stability": "stable",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "voice.status",
+      "access": "read",
+      "summary": "Read actual /voice process ownership and distinguish stale saved state.",
+      "stability": "preview",
+      "mcp_pro_read_surface": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "transports": {
+    "github_mailbox": {
+      "read": true,
+      "write": true,
+      "fallback": true
+    },
+    "openai_secure_mcp_tunnel": {
+      "read": true,
+      "write": true,
+      "write_ingress": "existing-resident-local-v3-inbox",
+      "github_required_for_submission": false,
+      "scope": "capabilities implemented by this MCP server, not a subscription entitlement",
+      "remote_connection": "A successful call establishes this caller's connection; source alone does not."
+    }
+  },
+  "adapters": {
+    "browser_cdp": "existing localhost remote-debugging endpoints",
+    "codex": {
+      "transport": "Codex Desktop bundled app-tools MCP over the live local named pipe",
+      "write_method": "send_message_to_thread",
+      "active_writer_safe": true
+    },
+    "dsh": {
+      "transport": "loopback Web API Proxy /api ClientRequest carrier",
+      "capability_probe": "host.describe",
+      "reference_commit": "141eb6fef83422698aef7a981029e843e8161534",
+      "fallback": "~/.dsh/sessions only for session listing when Web host is unavailable",
+      "subagent_spawn": "not exposed by referenced Web RpcMethodMap; private endpoint is not guessed"
+    },
+    "voice": "Existing /voice: verified status, bounded feed, scheduler-owned controls and retained lifecycle; explicit API custom voices."
+  },
+  "efficiency": {
+    "version": "1.1.0",
+    "read_batch_limit": 32,
+    "read_source_byte_limit": 262144,
+    "read_batch_byte_limit": 1048576,
+    "job_wait_budget_seconds": 30,
+    "methods": [
+      "runner.ping",
+      "machine.fs.read_range",
+      "machine.fs.read_many",
+      "runner.job.results",
+      "runner.paths",
+      "machine.fs.stat_many"
+    ],
+    "notes": "Use direct reads and bounded batches. Writes still require existing scheduler authorization."
+  }
+}

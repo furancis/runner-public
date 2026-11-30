@@ -1,0 +1,24 @@
+[workspace]
+members = ["crates/relay-core", "crates/relay-continuation", "crates/relay-cli", "crates/relay-install", "crates/relay-daemon", "crates/relay-proof", "crates/relay-bridge", "crates/relay-codex-bridge", "crates/relay-wire", "crates/relay-writer", "crates/relay-record", "crates/relay-note", "crates/continuation-hook"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.82"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+fs2 = "0.4"
+libc = "0.2"
+tempfile = "3"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+

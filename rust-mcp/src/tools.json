@@ -1,0 +1,1982 @@
+[
+  {
+    "name": "runner_capabilities",
+    "description": "Report actual native MCP core, preserved host adapters, and session capabilities. No inference or kernel startup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_snapshot",
+    "description": "Observe host health through the preserved qualified host adapter.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_process_list",
+    "description": "List Windows processes natively in Rust. Optional command lines; no Python adapter or child process. Unreadable command lines return an explicit status.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name_contains": {
+          "type": "string"
+        },
+        "command_contains": {
+          "type": "string"
+        },
+        "include_command_line": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "native_only": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_window_list",
+    "description": "List visible top-level windows without focus changes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title_contains": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_screenshot_capture",
+    "description": "Capture actual existing desktop/monitor pixels.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "monitor": {
+          "type": "integer"
+        },
+        "image_format": {
+          "type": "string"
+        },
+        "quality": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_read_text",
+    "description": "Read bounded UTF-8 file content natively. Prefer a batched workspace snapshot for multi-file reasoning.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "max_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_job_submit",
+    "description": "Submit a bounded V3 job through the existing resident scheduler with exact task, declared effects and stable ID; reconcile uncertain results. On authenticated native Linux, human_source is optional and not required for admission. Do not require a workspace or invent a source attestation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "envelope": {
+          "type": "object"
+        },
+        "wait_seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "envelope"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_job_result",
+    "description": "Read the exact existing job result. Never resubmits.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number"
+        },
+        "include_receipt": {
+          "type": "boolean",
+          "description": "Return full resident receipt for a REPL result instead of compact reference."
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_job_cancel",
+    "description": "Cancel only the specified job owned by this task through the existing scheduler, with its real ownership and cancellation checks intact. On authenticated native Linux, human_source is optional and not required for admission. Reconcile the durable result; no broad process termination.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target_job_id": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "target_job_id",
+        "job_id",
+        "task"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_write_text",
+    "description": "Write an authorised file through the existing resident scheduler, not directly from MCP. On native Linux, human_source is optional and not required for admission. No workspace or REPL is required. Preserve exact task, stable job_id and target path; reconcile an existing job before retrying.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "path",
+        "content",
+        "job_id",
+        "task"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "terminal_exec",
+    "description": "Preferred bounded host command fallback when a workspace or REPL route is unavailable. On authenticated native Linux, human_source is optional and not required for admission. Provide the exact human task, stable job_id, read/write touches and resources; reconcile uncertain effects. Do not steal focus, interfere with other jobs, or bypass actual ownership controls.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "Command time limit in seconds, 1 to 3600. Default 300."
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2512000,
+          "description": "Optional cap on returned output in bytes, a whole number from 1 to 2512000. Omit it for the default limit; 0, null, strings and larger values are rejected with terminal_output_cap_invalid."
+        },
+        "read_only": {
+          "type": "boolean"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Wait for 0 to 30 seconds. After successful admission, 0 returns immediately with the current job identity and status."
+        },
+        "touches": {
+          "type": "object",
+          "description": "Effect paths. Each entry is one literal file or directory, absolute or relative to cwd; a directory covers everything under it, optionally written with a trailing /**. Any other *, or ?, [ or a leading // is rejected with invalid_effect_path, so name the directory instead of a glob such as dir/*.png. No .. segments and no ~.",
+          "required": [
+            "read",
+            "write"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "read": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "write": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "process_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Explicit task-scoped local job limits, independent of kill-on-close ownership. Missing values retain defaults; null removes that local limit for measured work. Ancestor limits and OS capacity still apply and are reported.",
+          "properties": {
+            "memory_mib": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "description": "Committed memory for the owned process tree, in MiB; null means no local job-memory ceiling."
+            },
+            "process_limit": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 4294967295,
+              "description": "Active processes in the owned tree; null means no local active-process ceiling."
+            }
+          }
+        }
+      },
+      "required": [
+        "argv",
+        "job_id",
+        "task",
+        "touches",
+        "resources"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_rpc_call",
+    "description": "Registered typed Runner RPC. Direct reads remain direct; authorised mutations enter the resident scheduler. On native Linux, human_source is optional and not required for admission. workspace_task_owner_mismatch applies to opening a workspace, not to terminal_exec or direct file tools; use permitted methods rather than declaring the lane blocked.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "touches": {
+          "type": "object",
+          "required": [
+            "read",
+            "write"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "read": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "write": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "browser_tabs",
+    "description": "List existing browser targets; never launch or select a fuzzy replacement.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "dsh_host_describe",
+    "description": "Read the existing host/session state without a model turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "dsh_session_list",
+    "description": "Read the existing host/session state without a model turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "port": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "dsh_session_history",
+    "description": "Read the existing host/session state without a model turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "before_seq": {
+          "type": "integer"
+        },
+        "max_messages": {
+          "type": "integer"
+        },
+        "port": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "dsh_subagent_list",
+    "description": "Read the existing host/session state without a model turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "parent_session_id": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "parent_session_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "voice_state",
+    "description": "Read the existing host/session state without a model turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "control_activity_snapshot",
+    "description": "Read existing task ownership when it matters. No mandatory census before ordinary work.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "include_history": {
+          "type": "boolean"
+        },
+        "history_session_limit": {
+          "type": "integer"
+        },
+        "history_messages": {
+          "type": "integer"
+        },
+        "recent_terminal": {
+          "type": "integer"
+        },
+        "max_records": {
+          "type": "integer"
+        },
+        "stale_seconds": {
+          "type": "integer"
+        },
+        "since": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "browser_observe",
+    "description": "Observe one existing document through the source-bound first-use contract. Structured controls include measured visibility; use exact selectors to narrow large observations on the same connection.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "max_chars": {
+          "type": "integer"
+        },
+        "selectors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "role",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "port",
+        "target_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "browser_screenshot",
+    "description": "Return actual pixels from one exact existing tab.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "full_page": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "port",
+        "target_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "browser_action",
+    "description": "Act through the shared first-use/Decision Layer contract and existing native scheduler. Supply the exact fresh observation binding. An exact observed target is deterministic; omit the target and provide goal, effect, actual task_id/session_id for shared semantic selection. First semantic use runs positive and absent-target canaries. Reconcile the same job ID; never replay uncertain effects.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "type": "object"
+        },
+        "action": {
+          "type": "string"
+        },
+        "selector": {
+          "type": "object"
+        },
+        "value": {},
+        "destination": {
+          "type": "object"
+        },
+        "allow_visible": {
+          "type": "boolean"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "goal": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "effect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "local"
+          ]
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected",
+        "action",
+        "job_id",
+        "task"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_windows",
+    "description": "Observe existing native windows without foregrounding.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_observe",
+    "description": "Observe one exact Windows UIA target through the source-bound first-use contract; retain measured visibility and original element identity.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "hwnd": {
+          "type": "integer"
+        },
+        "max_nodes": {
+          "type": "integer"
+        },
+        "max_depth": {
+          "type": "integer"
+        },
+        "control_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string"
+          }
+        },
+        "application_names": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "hwnd"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_action",
+    "description": "Act through the shared first-use/Decision Layer contract and existing native scheduler. Supply the exact fresh observation binding. An exact observed target is deterministic; omit the target and provide goal, effect, actual task_id/session_id for shared semantic selection. First semantic use runs positive and absent-target canaries. Reconcile the same job ID; never replay uncertain effects.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "type": "object"
+        },
+        "element": {
+          "type": "object"
+        },
+        "action": {
+          "type": "string"
+        },
+        "value": {},
+        "allow_visible": {
+          "type": "boolean"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "goal": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "effect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "local"
+          ]
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "workspace_monitor": {
+          "type": "string",
+          "enum": [
+            "secondary"
+          ]
+        }
+      },
+      "required": [
+        "expected",
+        "action",
+        "job_id",
+        "task"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_input",
+    "description": "Unavailable until a current host supplies actual coordinate-mapping qualification. No raw input is admitted through this endpoint. Use source-bound semantic UIA actions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "type": "object"
+        },
+        "action": {
+          "type": "string"
+        },
+        "value": {},
+        "allow_visible": {
+          "type": "boolean"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "expected",
+        "action",
+        "value",
+        "job_id",
+        "task"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_workspace",
+    "description": "Optional logical workspace; status and guide are read-only. Open one per logical task with your own task ID; independent workspaces coexist and confer no execution authority, so the former workspace_task_owner_mismatch refusal does not apply. Effects keep their own Dispatch admission; use terminal_exec, machine_write_text or direct reads for permitted work. Do not start every task here or treat this refusal as a blanket Runner denial.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": [
+            "open",
+            "status",
+            "guide",
+            "prepare"
+          ]
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Exact existing native task ID of this Runner execution authority for open only. Never guess; a mismatch affects only workspace opening."
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "max_total_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_repl",
+    "description": "Canonical Node/CUA REPL where admitted. On authority-bound Linux, describe is registration metadata only: no kernel starts and no upstream instructions are delivered; call/reset/release are unavailable. Use terminal_exec for authenticated bounded host commands instead. Other hosts use scheduler-admitted REPL cells and must follow actual upstream instructions and their exact job/session/effect fields. Never disable the upstream sandbox.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": [
+            "describe",
+            "call",
+            "reset",
+            "release"
+          ],
+          "description": "On authority-bound Linux use describe for metadata but terminal_exec for commands; only qualified hosts can call/reset/release."
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "upstream_tool": {
+          "type": "string"
+        },
+        "arguments": {
+          "type": "object"
+        },
+        "timeout_seconds": {
+          "type": "integer"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "touches": {
+          "type": "object",
+          "required": [
+            "read",
+            "write"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "read": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "write": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "include_receipt": {
+          "type": "boolean",
+          "description": "Return full resident receipt for a REPL result instead of compact reference."
+        },
+        "turn_id": {
+          "type": "string",
+          "description": "Actual caller turn identity; defaults to this admitted Runner cell ID. Not a Codex login or approval."
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "anyOf": [
+        {
+          "properties": {
+            "operation": {
+              "const": "describe"
+            }
+          },
+          "dependentRequired": {
+            "session_id": [
+              "task_id"
+            ],
+            "task_id": [
+              "session_id"
+            ]
+          }
+        },
+        {
+          "required": [
+            "session_id",
+            "task_id",
+            "job_id",
+            "task",
+            "touches",
+            "resources"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_decision",
+    "description": "Use the existing Decision Layer wherever source-bound semantic selection or valid evidence reuse helps. Preparation/identity make no inference. GUI selection retains the owner's policy and is advisory; Runner surface actions own first-use readiness and execution.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": [
+            "status",
+            "prepare",
+            "select",
+            "record_outcome",
+            "gui_identity",
+            "gui_select"
+          ]
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "observation_id": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "sensitivity": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "internal",
+                  "secret"
+                ]
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "semantic_required": {
+          "type": "boolean"
+        },
+        "decision_id": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "observation_sha256": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_models",
+    "description": "Read native Rust Warden catalog facts or resolve an exact configured model route. Does not call a provider, establish entitlement or authorize invocation. Live plan invocation is separately scoped.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": [
+            "list",
+            "resolve"
+          ],
+          "default": "list"
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "operation"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_invoke",
+    "description": "Submit bounded text generation through a configured plan adapter and an existing exact-task Warden grant. Does not grant agent tools or fallback billing. Results/cancellation use the same stable job ID. No caller-supplied grant or credentials.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "task_id",
+        "task",
+        "model",
+        "effort",
+        "input",
+        "max_output_tokens"
+      ],
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "effort": {
+          "type": "string"
+        },
+        "input": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32768
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600,
+          "default": 120
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 0
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "generate"
+          ]
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_ping",
+    "description": "runner ping through the existing Runner authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_paths",
+    "description": "runner paths through the existing Runner authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_read_range",
+    "description": "machine read range through the existing Runner authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "max_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_read_many",
+    "description": "machine read many through the existing Runner authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "max_total_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "requests"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "machine_stat_many",
+    "description": "machine stat many through the existing Runner authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "paths"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "codex_task_read",
+    "description": "codex task read through the existing Runner authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {
+          "type": "string"
+        },
+        "turn_limit": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "thread_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "dsh_session_steer",
+    "description": "dsh session steer through the existing Runner authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "params": {
+          "type": "object"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "touches": {
+          "type": "object"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "wait_seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "params",
+        "job_id",
+        "task",
+        "lane",
+        "touches",
+        "resources"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "codex_task_send",
+    "description": "codex task send through the existing Runner authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "params": {
+          "type": "object"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        },
+        "touches": {
+          "type": "object"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "wait_seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "params",
+        "job_id",
+        "task",
+        "lane",
+        "touches",
+        "resources"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_context_targets",
+    "description": "Read authorised, exact active-turn context bindings through the current verified host connection. Coverage is only registered qualified bindings. An unbound receiving host returns explicit unavailable coverage. Does not wake or reconfigure an agent. RPC alias: runner.context.targets.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "const": "runner.context-notify/v1"
+        },
+        "task_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "protocol"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_context_notify",
+    "description": "Send one immutable attributed context message to one exact qualified active turn. Reuse message_id after an uncertain response; inspect status before retrying. The receiving host must preserve the same active turn, owner, account and model. No new turn, wake, interrupt or fallback. Requires a verified connection and receiving-host integration; unbound routes refuse admission. RPC alias: runner.context.notify. A runner_request fence binds one already pending Runner response; response_committed proves that frozen response includes the note, not provider consumption.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "message_id",
+        "target",
+        "content",
+        "origin",
+        "delivery"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "runner.context-notify/v1"
+        },
+        "message_id": {
+          "$ref": "#/$defs/message_id"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "text",
+            "references"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "agent_information",
+                "relayed_user_instruction"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Complete message text. No silent truncation. UTF-8 wire size is checked against the selected transport's advertised real limit."
+            },
+            "references": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/reference"
+              }
+            },
+            "human_source_ref": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Reference independently resolved by the existing human-source authority. Required for a relayed user instruction. A quote, sender assertion, or webhook signature alone is insufficient."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "relayed_user_instruction"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "human_source_ref"
+                ]
+              }
+            }
+          ]
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "delivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requirement",
+            "mechanism",
+            "on_target_end"
+          ],
+          "properties": {
+            "requirement": {
+              "const": "same_active_turn"
+            },
+            "mechanism": {
+              "enum": [
+                "best_qualified",
+                "native_append",
+                "next_model_boundary",
+                "next_runner_result"
+              ],
+              "description": "best_qualified prefers a qualified native append. Every candidate must satisfy the same-active-turn requirement. The selected mechanism is returned at admission; there is no silent degraded fallback."
+            },
+            "on_target_end": {
+              "const": "fail"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Optional task-specific delivery deadline. It prevents a new offer after expiry; it cannot prove that an earlier uncertain offer had no effect."
+            }
+          }
+        },
+        "supersedes_message_id": {
+          "$ref": "#/$defs/message_id",
+          "description": "May atomically suppress only an authorised predecessor still queued and not yet offered to the same pinned target. It cannot retract attached context or resolve an uncertain effect."
+        }
+      },
+      "$defs": {
+        "message_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$",
+          "description": "Caller-generated stable, ASCII header-safe identifier. Reuse this identifier on retry. A conflicting payload under this identifier is rejected."
+        },
+        "target": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/native_target"
+            },
+            {
+              "$ref": "#/$defs/runner_request_target"
+            }
+          ]
+        },
+        "reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uri"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "minLength": 1,
+              "format": "uri",
+              "description": "Authorised source or artefact reference. A reference does not grant access or authorise a network fetch."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commission_ref"
+          ],
+          "properties": {
+            "commission_ref": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Server-resolvable original commission reference. The authenticated sender must be authorised for this commission and recipient."
+            },
+            "causal_message_id": {
+              "$ref": "#/$defs/message_id"
+            }
+          }
+        },
+        "native_target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding_id",
+            "binding_revision",
+            "expected_owner_generation",
+            "expected_execution_id",
+            "expected_turn_id"
+          ],
+          "properties": {
+            "binding_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque binding returned by Runner target discovery; this is not a caller-created lane label."
+            },
+            "binding_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expected_owner_generation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque owner-generation token returned by the authority; compare exactly."
+            },
+            "expected_execution_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Expected logical execution identity, verified against authoritative runtime records."
+            },
+            "expected_turn_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Expected active native turn identity. The message cannot carry forward to a successor turn."
+            }
+          }
+        },
+        "runner_request_target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding_id",
+            "binding_revision",
+            "expected_owner_generation",
+            "expected_execution_id",
+            "fence_kind",
+            "expected_request_id"
+          ],
+          "properties": {
+            "binding_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque binding returned by Runner target discovery; this is not a caller-created lane label."
+            },
+            "binding_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expected_owner_generation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Opaque owner-generation token returned by the authority; compare exactly."
+            },
+            "expected_execution_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Expected logical execution identity, verified against authoritative runtime records."
+            },
+            "fence_kind": {
+              "const": "runner_request"
+            },
+            "expected_request_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Host-generated nonce for this exact pending Runner call. It is not a provider turn ID and cannot carry forward to another call."
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "fence_kind": {
+                    "const": "runner_request"
+                  }
+                },
+                "required": [
+                  "fence_kind"
+                ]
+              }
+            },
+            "required": [
+              "target"
+            ]
+          },
+          "then": {
+            "properties": {
+              "delivery": {
+                "properties": {
+                  "mechanism": {
+                    "enum": [
+                      "best_qualified",
+                      "next_runner_result"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_context_status",
+    "description": "Read this authenticated sender's durable context message receipt without resending. Transport acceptance and attached context are separate states. Reconciliation uses independent owning-runtime evidence and never offers the message again. RPC alias: runner.context.status. response_committed is separate from attached and proves only the exact frozen Runner response.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "const": "runner.context-notify/v1"
+        },
+        "message_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$",
+          "description": "Caller-generated stable, ASCII header-safe identifier. Reuse this identifier on retry. A conflicting payload under this identifier is rejected."
+        }
+      },
+      "required": [
+        "protocol",
+        "message_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runner_context_receive",
+    "description": "Read the result of one existing Runner job while this exact tool request can receive authorised context notes. The host derives the lane, task, execution, owner and request fence from its current authority and retained job. The response includes the existing job result and any note committed to this request. It never starts, resumes, interrupts or cancels a job or carries a note into a later request. response_committed proves the frozen response contains the note; it does not claim provider consumption or native model attachment. RPC alias: runner.context.receive.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "job_id",
+        "wait_seconds"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "runner.context-notify/v1"
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An existing job owned by the authenticated caller; never a new job or caller-created recipient identity."
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Maximum time this exact request stays open. Closing or cancelling it retires its binding; a later call receives a different request fence."
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  }
+]

@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:runner:context-notify:request:v1",
+  "title": "Runner context notification request - proposed version 1",
+  "$comment": "Source contract for targeted same-active-turn context delivery. Schema validation does not prove receiver behaviour or Cloud qualification.",
+  "x-implementation-status": "source-implementation",
+  "x-feature-verification-status": "receiver-qualification-required",
+  "description": "Arguments for runner_context_notify / runner.context.notify. A native fence preserves the authenticated active native turn; a runner_request fence preserves one already pending Runner call. No mechanism starts, interrupts, cancels, wakes, transfers ownership, changes routing or releases a hold.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "message_id",
+    "target",
+    "content",
+    "origin",
+    "delivery"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "runner.context-notify/v1"
+    },
+    "message_id": {
+      "$ref": "#/$defs/message_id"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text",
+        "references"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "agent_information",
+            "relayed_user_instruction"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Complete message text. No silent truncation. UTF-8 wire size is checked against the selected transport's advertised real limit."
+        },
+        "references": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "human_source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference independently resolved by the existing human-source authority. Required for a relayed user instruction. A quote, sender assertion, or webhook signature alone is insufficient."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "relayed_user_instruction"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "human_source_ref"
+            ]
+          }
+        }
+      ]
+    },
+    "origin": {
+      "$ref": "#/$defs/origin"
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirement",
+        "mechanism",
+        "on_target_end"
+      ],
+      "properties": {
+        "requirement": {
+          "const": "same_active_turn"
+        },
+        "mechanism": {
+          "enum": [
+            "best_qualified",
+            "native_append",
+            "next_model_boundary",
+            "next_runner_result"
+          ],
+          "description": "best_qualified prefers a qualified native append. Every candidate must satisfy the same-active-turn requirement. The selected mechanism is returned at admission; there is no silent degraded fallback."
+        },
+        "on_target_end": {
+          "const": "fail"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional task-specific delivery deadline. It prevents a new offer after expiry; it cannot prove that an earlier uncertain offer had no effect."
+        }
+      }
+    },
+    "supersedes_message_id": {
+      "$ref": "#/$defs/message_id",
+      "description": "May atomically suppress only an authorised predecessor still queued and not yet offered to the same pinned target. It cannot retract attached context or resolve an uncertain effect."
+    }
+  },
+  "$defs": {
+    "message_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$",
+      "description": "Caller-generated stable, ASCII header-safe identifier. Reuse this identifier on retry. A conflicting payload under this identifier is rejected."
+    },
+    "target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/native_target"
+        },
+        {
+          "$ref": "#/$defs/runner_request_target"
+        }
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uri"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "format": "uri",
+          "description": "Authorised source or artefact reference. A reference does not grant access or authorise a network fetch."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commission_ref"
+      ],
+      "properties": {
+        "commission_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Server-resolvable original commission reference. The authenticated sender must be authorised for this commission and recipient."
+        },
+        "causal_message_id": {
+          "$ref": "#/$defs/message_id"
+        }
+      }
+    },
+    "native_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding_id",
+        "binding_revision",
+        "expected_owner_generation",
+        "expected_execution_id",
+        "expected_turn_id"
+      ],
+      "properties": {
+        "binding_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque binding returned by Runner target discovery; this is not a caller-created lane label."
+        },
+        "binding_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_owner_generation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque owner-generation token returned by the authority; compare exactly."
+        },
+        "expected_execution_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Expected logical execution identity, verified against authoritative runtime records."
+        },
+        "expected_turn_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Expected active native turn identity. The message cannot carry forward to a successor turn."
+        }
+      }
+    },
+    "runner_request_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding_id",
+        "binding_revision",
+        "expected_owner_generation",
+        "expected_execution_id",
+        "fence_kind",
+        "expected_request_id"
+      ],
+      "properties": {
+        "binding_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque binding returned by Runner target discovery; this is not a caller-created lane label."
+        },
+        "binding_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_owner_generation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque owner-generation token returned by the authority; compare exactly."
+        },
+        "expected_execution_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Expected logical execution identity, verified against authoritative runtime records."
+        },
+        "fence_kind": {
+          "const": "runner_request"
+        },
+        "expected_request_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Host-generated nonce for this exact pending Runner call. It is not a provider turn ID and cannot carry forward to another call."
+        }
+      }
+    }
+  },
+  "x-runtime-invariants": [
+    "Sender, native session, account, model, and actual recipient execution identities are derived from authoritative runtime records, never accepted as caller-supplied identity fields.",
+    "Admission validates the current binding revision, owner generation, execution identity, active turn, sender scope, source provenance, and an independently qualified same-turn delivery adapter.",
+    "Notify has no route to start, interrupt, cancel, wake, resume, transfer ownership, change routing, or release a hold.",
+    "One immutable message identity targets exactly one pinned execution and one native turn or one pending Runner request.",
+    "Unsupported same-turn capability is rejected before admission. There is no inbox-only success or event-triggered-run fallback in version 1.",
+    "The entire encoded envelope and adapter payload are checked as UTF-8 bytes against advertised transport limits. JSON Schema character counts are not a substitute for wire-size validation.",
+    "The same authenticated sender plus message_id plus canonical request must return the same durable receipt. Reuse with a different request returns an idempotency conflict.",
+    "origin and human_source_ref preserve provenance without granting permissions beyond the verified original commission.",
+    "Resource references remain subject to the recipient's original read authority; the send operation does not fetch them implicitly.",
+    "A target ending after admission but before any possible effect becomes target_ended. A possible unresolved effect becomes delivery_unknown until reconciled.",
+    "Supersession is transactional and allowed only before the predecessor is offered; it cannot erase receipt history.",
+    "The receiving host must atomically enforce the pinned session, execution, owner generation, and turn when context is committed. Sender preflight and transport acceptance are insufficient; a callback processed after the turn ends must never wake or create a task. For a runner_request fence, the analogous atomic boundary is freeze of the exact connection/request/execution/owner response; its proof is response_committed, not attached.",
+    "If the receiving host cannot supply the context-commit fence and no-new-turn guarantee, that route is ineligible for admission even if the transport can deliver a webhook.",
+    "Native destinations are a typed extension of the existing EventService store and outbox. Do not manufacture callback URLs or dummy secrets, create a second inbox, or bypass existing event ownership.",
+    "Before native destinations are enabled, every eligible outbox claimant must understand the destination discriminator. The existing handover fences or retires incompatible consumers; enabling native rows while an old HTTP-only worker can claim them is forbidden.",
+    "Native offer timeout, connection loss, and claim lease expiry with a possible issued effect become delivery_unknown. They must not inherit generic webhook retry semantics.",
+    "A runner_request target uses the actual host invocation nonce, connection scope, execution identity and owner generation. It never substitutes a tool call identifier for a provider native turn identifier.",
+    "A runner_request target accepts only next_runner_result or best_qualified. Its response can freeze once; closure or cancellation retires the binding and every uncommitted attempt. A later request cannot receive its notes.",
+    "runner.context.request.message.v1 is an additive definition in the same EventService source/outbox/receipt owner. The native runner.context.message.v1 definition remains byte-compatible."
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "target": {
+            "properties": {
+              "fence_kind": {
+                "const": "runner_request"
+              }
+            },
+            "required": [
+              "fence_kind"
+            ]
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "then": {
+        "properties": {
+          "delivery": {
+            "properties": {
+              "mechanism": {
+                "enum": [
+                  "best_qualified",
+                  "next_runner_result"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
