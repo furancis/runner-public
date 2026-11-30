@@ -2,6 +2,8 @@
 
 Public source snapshot of Runner's Linux MCP runtime (`rust-mcp`) and defensive security controls, published for independent review and verification.
 
+Maintained by Issa Sabah ([@furancis](https://github.com/furancis)). To report a suspected vulnerability, see [SECURITY.md](SECURITY.md).
+
 ## Security Focus
 
 - **Request-bound OAuth grants** (`rust-mcp/src/linux_oauth_grants.rs`): binds verified request identity to a specific task and job digest, re-validates scope and credential state at admission, and prevents spawned async tasks from inheriting HTTP authentication context.
@@ -18,5 +20,7 @@ Runner executes with its operating-system account's authority and is not a per-c
 cd rust-mcp
 cargo test --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1
 ```
+
+Expected result: `test result: ok. 11 passed; 0 failed`.
 
 See [DEFENSIVE-SECURITY-NOTE.md](DEFENSIVE-SECURITY-NOTE.md) and [rust-mcp/docs/LINUX-OAUTH-GRANTS.md](rust-mcp/docs/LINUX-OAUTH-GRANTS.md) for the dated technical evidence record.
