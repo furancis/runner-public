@@ -1,0 +1,74 @@
+name: Defensive Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "rust-mcp/**"
+      - "universal/universal_runner/**"
+      - "universal/linux/verification/test_event_transactions.py"
+      - "docs/security/events-revocation-2026-11-08.patch"
+      - ".github/workflows/defensive-validation.yml"
+  pull_request:
+    paths:
+      - "rust-mcp/**"
+      - "universal/universal_runner/**"
+      - "universal/linux/verification/test_event_transactions.py"
+      - "docs/security/events-revocation-2026-11-08.patch"
+      - ".github/workflows/defensive-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  component-security:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check Out Published Source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record Tool Versions
+        run: |
+          rustc --version
+          cargo --version
+          python3 --version
+      - name: Verify the Five Original Event Revocation Tests
+        run: python3 universal/linux/verification/test_event_transactions.py
+      - name: Confirm the Original Regression Detects the Reconstructed Bug
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+
+          root = Path.cwd()
+          with tempfile.TemporaryDirectory(prefix="runner-pre-fix-") as temporary:
+              baseline = Path(temporary)
+              package = baseline / "universal" / "universal_runner"
+              package.mkdir(parents=True)
+              for name in ("events.py", "__init__.py"):
+                  shutil.copy2(root / "universal" / "universal_runner" / name, package / name)
+              subprocess.run(
+                  ["git", "apply", "--reverse", str(root / "docs/security/events-revocation-2026-11-08.patch")],
+                  cwd=baseline, check=True,
+              )
+              result = subprocess.run(
+                  [sys.executable, str(root / "universal/linux/verification/test_event_transactions.py"),
+                   "CurrentEventTransactions.test_publish_rechecks_after_writer_wait_and_retries_once_when_current"],
+                  env={**os.environ, "RUNNER_UNIVERSAL_SOURCE": str(baseline / "universal")},
+                  capture_output=True, text=True,
+              )
+              output = result.stdout + result.stderr
+              print(output)
+              if not (result.returncode == 1 and "FAILED (failures=1)" in output
+                      and "None is not an instance of" in output and "AuthorisationError" in output):
+                  raise SystemExit("The reconstructed baseline did not demonstrate the expected authorisation failure.")
+              print("Confirmed: the unchanged regression detects a commit after revocation when the original fix is reversed.")
+          PY
+      - name: Verify the Eleven OAuth Grant Security Tests
+        run: cargo test --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1

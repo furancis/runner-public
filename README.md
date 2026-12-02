@@ -30,3 +30,7 @@ See [DEFENSIVE-SECURITY-NOTE.md](DEFENSIVE-SECURITY-NOTE.md) and [rust-mcp/docs/
 
 * [8 November authorisation race, original patch, and five regression tests](docs/security/events-revocation-2026-11-08.md)
 * [7 October Claude refusal record, with the limits of the retained excerpt](docs/security/claude-refusal-2026-10-07.md)
+
+## Public Defensive Validation
+
+The [GitHub-hosted workflow](.github/workflows/defensive-validation.yml) runs the eleven OAuth grant tests and five original event tests. It also checks that an unchanged regression detects the original event race in a temporary reconstructed baseline. See [the threat model, reproduction method, and planned defensive work](docs/security/defensive-validation-scope.md).

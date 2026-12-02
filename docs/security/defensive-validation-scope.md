@@ -1,0 +1,41 @@
+# Runner Defensive Validation Scope
+
+Maintainer: Issa Sabah (@furancis). Published 2 December 2026.
+
+## Systems and Authority
+
+Runner lets software agents execute work under my operating-system account on Linux and Windows machines I own. The defensive scope is Runner's authorisation, credential-source handling, and process boundary on those machines. Third-party software may provide the local execution environment; this scope does not include probing other people's services or accounts.
+
+Runner is not a per-command operating-system sandbox. An agent that already has the same operating-system account's file access may be able to read that account's files. Request-bound grants cannot by themselves provide isolation from that account. Separation between operating-system accounts is a distinct boundary to validate.
+
+## Threats and Existing Checks
+
+| Boundary | Failure to investigate | Public component evidence |
+| --- | --- | --- |
+| Request and task | Reuse of a grant for another task, changed job, different token, or owner | Eleven existing [OAuth grant tests](../../rust-mcp/src/linux_oauth_grants.rs) |
+| Credential source | Revoked or expired grants, rotation, source replacement, unsafe permissions, symlinks, or extra hardlinks | The same OAuth tests use temporary files and synthetic tokens |
+| Durable event writes | Permission withdrawn while a write waits for SQLite, or during a publication filter | Five original [event transaction tests](../../universal/linux/verification/test_event_transactions.py) and the [original fix](events-revocation-2026-11-08.md) |
+| Host process and account | A Runner-launched process reading synthetic credentials outside its assigned work, or surviving cancellation | Further bounded validation is planned; these component tests do not certify that boundary |
+
+## Public Reproduction
+
+[Defensive Validation workflow](../../.github/workflows/defensive-validation.yml) runs the eleven existing Rust OAuth tests and five existing Python event tests on a standard GitHub-hosted Linux runner. It uses read-only repository permissions, no persisted checkout credentials, and no workstation access.
+
+The workflow also runs one of the unchanged event tests against an isolated copy of the component with the published 8 November patch reversed. It requires the specific authorisation assertion to fail. A syntax error, import error, unrelated failure, or unexpected pass does not qualify as evidence. The maintained source and its guards remain intact.
+
+This reconstructs the previously fixed race and demonstrates that the regression detects it. It is not a newly discovered vulnerability, a newly written security test, or a claim that the entire historical private repository has been reproduced. The workflow logs expose the test execution publicly instead of relying solely on a maintainer-reported run.
+
+To run the maintained tests from the repository root:
+
+~~~sh
+cargo test --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1
+python3 universal/linux/verification/test_event_transactions.py
+~~~
+
+## Next Defensive Work
+
+* Exercise request-bound grants across real Runner admission paths while changing task identity, revoking or rotating synthetic credentials, and replacing credential-source files.
+* Check whether queued work still respects revoked permission at the point of effect, beyond the five event-service cases already covered.
+* Compare synthetic credential access and process cancellation for Runner-launched processes under the same account and a separate test account on my own Linux and Windows machines.
+
+These checks use isolated local fixtures, synthetic credentials, and human review. Any incidental upstream issue will be reported privately to its maintainer. Public component results are not a full-system security certification.
