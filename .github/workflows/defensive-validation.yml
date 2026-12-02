@@ -71,4 +71,5 @@ jobs:
               print("Confirmed: the unchanged regression detects a commit after revocation when the original fix is reversed.")
           PY
       - name: Verify the Eleven OAuth Grant Security Tests
-        run: cargo test --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1
+        run: |
+          cargo test --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1
