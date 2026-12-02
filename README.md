@@ -25,3 +25,8 @@ cargo test --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --
 Expected result: `test result: ok. 11 passed; 0 failed`.
 
 See [DEFENSIVE-SECURITY-NOTE.md](DEFENSIVE-SECURITY-NOTE.md) and [rust-mcp/docs/LINUX-OAUTH-GRANTS.md](rust-mcp/docs/LINUX-OAUTH-GRANTS.md) for the dated technical evidence record.
+
+## Event Revocation Fix and Supporting Records
+
+* [8 November authorisation race, original patch, and five regression tests](docs/security/events-revocation-2026-11-08.md)
+* [7 October Claude refusal record, with the limits of the retained excerpt](docs/security/claude-refusal-2026-10-07.md)

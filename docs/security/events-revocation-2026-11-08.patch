@@ -1,0 +1,46 @@
+diff --git a/universal/universal_runner/events.py b/universal/universal_runner/events.py
+index de7ab062de..11c623ba12 100644
+--- a/universal/universal_runner/events.py
++++ b/universal/universal_runner/events.py
+@@ -617,6 +617,8 @@ class EventService:
+                 db.execute("""UPDATE mcp_event_outbox SET state='cancelled',last_error='unsubscribed',
+                     lease_token=NULL,lease_until=NULL WHERE subscription_id=?
+                     AND state IN ('pending','retry','inflight')""", (subscription_id,))
++            # The writer wait can outlive the grant that admitted this call.
++            self._require(principal, name, args, "unsubscribe")
+         # Retain vault refs for in-flight signing and explicit future refresh.
+         # No delivery is admitted for an unsubscribed record.
+         return {}
+@@ -639,6 +641,7 @@ class EventService:
+             if old:
+                 if old["digest"] != digest:
+                     raise ConflictError("Event ID already identifies different event content")
++                self._require(principal, name, {"data": data, "task_ref": task_ref}, "publish")
+                 return {"eventId": event_id, "sequence": old["seq"], "duplicate": True}
+             envelope = {"eventId": event_id, "name": name, "timestamp": when, "data": data,
+                         "cursor": _cursor(name, 9_223_372_036_854_775_807)}
+@@ -658,6 +661,8 @@ class EventService:
+                     db.execute("""INSERT INTO mcp_event_outbox
+                        (subscription_id,event_id,source_seq,state,next_attempt) VALUES (?,?,?,'pending',?)""",
+                                (sub["id"], event_id, sequence, now))
++            # Writer contention and filter callbacks can outlive admission.
++            self._require(principal, name, {"data": data, "task_ref": task_ref}, "publish")
+         return {"eventId": event_id, "sequence": sequence, "duplicate": False}
+ 
+     def _claim(self, now: float) -> dict[str, Any] | None:
+@@ -833,7 +838,6 @@ class EventService:
+             except Exception:
+                 state, encoded = "consumer_reported", None
+         now = self._now()
+-        self._owned_delivery(principal, event_id, subscription_id, "ack", receipt_ref)
+         with self._transaction() as db:
+             old = db.execute("""SELECT * FROM mcp_event_receipts
+                 WHERE subscription_id=? AND event_id=? AND receipt_ref=?""",
+@@ -847,6 +851,7 @@ class EventService:
+                 state=excluded.state,evidence_json=excluded.evidence_json,updated_at=excluded.updated_at""",
+                        (subscription_id, event_id, receipt_ref, principal, state, encoded,
+                         old["created_at"] if old else now, now))
++            self._owned_delivery(principal, event_id, subscription_id, "ack", receipt_ref)
+         return {"event_id": event_id, "subscription_id": subscription_id, "consumption_state": state}
+ 
+     def delivery_status(self, principal: str, event_id: str, subscription_id: str) -> dict[str, Any]:
