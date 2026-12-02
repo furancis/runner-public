@@ -15,11 +15,13 @@ Runner is not a per-command operating-system sandbox. An agent that already has 
 | Request and task | Reuse of a grant for another task, changed job, different token, or owner | Eleven existing [OAuth grant tests](../../rust-mcp/src/linux_oauth_grants.rs) |
 | Credential source | Revoked or expired grants, rotation, source replacement, unsafe permissions, symlinks, or extra hardlinks | The same OAuth tests use temporary files and synthetic tokens |
 | Durable event writes | Permission withdrawn while a write waits for SQLite, or during a publication filter | Five original [event transaction tests](../../universal/linux/verification/test_event_transactions.py) and the [original fix](events-revocation-2026-11-08.md) |
+| Runner admission | Caller-supplied authority, unavailable host authority, or recovered unguarded work reaching an effect | Three existing tests call Runner's actual `App` and `NativeRuntime` entry points with isolated authority fixtures |
+| Local HTTP proxy | Ambiguous context or invalid requests being forwarded | One existing test sends real HTTP over a Unix socket to the proxy and checks the fixture upstream's observed requests |
 | Host process and account | A Runner-launched process reading synthetic credentials outside its assigned work, or surviving cancellation | Further bounded validation is planned; these component tests do not certify that boundary |
 
 ## Public Reproduction
 
-[Defensive Validation workflow](../../.github/workflows/defensive-validation.yml) runs the eleven existing Rust OAuth tests and five existing Python event tests on a standard GitHub-hosted Linux runner. It uses read-only repository permissions, no persisted checkout credentials, and no workstation access.
+[Defensive Validation workflow](../../.github/workflows/defensive-validation.yml) runs the eleven existing Rust OAuth tests, five existing Python event tests, and four existing admission/HTTP tests on a standard GitHub-hosted Linux runner. It uses read-only repository permissions, no persisted checkout credentials, and no workstation access.
 
 The workflow also runs one of the unchanged event tests against an isolated copy of the component with the published 8 November patch reversed. It requires the specific authorisation assertion to fail. A syntax error, import error, unrelated failure, or unexpected pass does not qualify as evidence. The maintained source and its guards remain intact.
 
@@ -31,6 +33,19 @@ To run the maintained tests from the repository root:
 cargo test --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1
 python3 universal/linux/verification/test_event_transactions.py
 ~~~
+
+## Admission and HTTP Coverage
+
+The workflow additionally selects these four unchanged tests, and fails if any filter runs zero tests or skips its test:
+
+* `ordinary_builders_and_raw_submit_require_host_authority_before_enqueue`
+* `caller_guards_controls_and_retained_lifetimes_cannot_supply_authority`
+* `recovered_unguarded_queue_and_controls_fail_without_effects_or_reauthorization`
+* `unix_http_protocol_is_per_request_and_ambiguous_context_never_forwards`
+
+The first three exercise real Runner entry points and assert rejection without queued or filesystem effects. Their host-authority fixtures deliberately refuse authorisation. The fourth starts the real local proxy, sends requests over a Unix socket to a loopback fixture upstream, and asserts that ambiguous context and invalid methods never reach that upstream.
+
+These are bounded negative checks. They do not establish a complete authenticated journey through the installed canonical Control Plane, a positive permission grant followed by revocation during execution, or separate-account OS isolation. The repository's ignored canonical integration tests retain their private-source and delegated-cgroup prerequisites; this workflow does not mark them as passed.
 
 ## Next Defensive Work
 

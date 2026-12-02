@@ -73,3 +73,24 @@ jobs:
       - name: Verify the Eleven OAuth Grant Security Tests
         run: |
           cargo test --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --lib linux_oauth_grants::tests:: -- --test-threads=1
+      - name: Verify Existing Runner Admission and HTTP Boundary Tests
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          tests = (
+              "ordinary_builders_and_raw_submit_require_host_authority_before_enqueue",
+              "caller_guards_controls_and_retained_lifetimes_cannot_supply_authority",
+              "recovered_unguarded_queue_and_controls_fail_without_effects_or_reauthorization",
+              "unix_http_protocol_is_per_request_and_ambiguous_context_never_forwards",
+          )
+          for test in tests:
+              result = subprocess.run(
+                  ["cargo", "test", "--manifest-path", "rust-mcp/Cargo.toml", "--locked",
+                   "--no-default-features", "--lib", test, "--", "--test-threads=1"],
+                  capture_output=True, text=True,
+              )
+              output = result.stdout + result.stderr
+              print(output)
+              if result.returncode != 0 or "test result: ok. 1 passed; 0 failed; 0 ignored;" not in output:
+                  raise SystemExit(f"The existing boundary test did not run and pass exactly once: {test}")
+          PY

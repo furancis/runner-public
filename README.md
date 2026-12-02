@@ -14,6 +14,20 @@ Maintained by Issa Sabah ([@furancis](https://github.com/furancis)). To report a
 
 Runner executes with its operating-system account's authority and is not a per-command OS sandbox. Revocation checks do not guarantee atomicity against an independent credential change occurring after admission or cancel an OS side effect already in progress.
 
+## Build and Reproduce
+
+This snapshot is MIT licensed and supports source review and isolated verification on Linux. It is not a turnkey installer for the complete private workstation deployment. The embedded Decision Layer and canonical Control Plane are separate components and are not included.
+
+Prerequisites: Git, a Rust toolchain compatible with the package's declared minimum Rust 1.89, a native C compiler/linker, and Python 3 for the event tests. The public workflow records its exact tool versions.
+
+~~~sh
+git clone https://github.com/furancis/runner-public.git
+cd runner-public
+cargo build --manifest-path rust-mcp/Cargo.toml --locked --no-default-features --lib
+~~~
+
+The commands compile the public library and do not install a service, create OS accounts, or grant it access to a workstation.
+
 ## Reproducing the OAuth Grant Component Tests
 
 The snapshot does not include the embedded Decision Layer. Run from the repository root:
@@ -33,4 +47,4 @@ See [DEFENSIVE-SECURITY-NOTE.md](DEFENSIVE-SECURITY-NOTE.md) and [rust-mcp/docs/
 
 ## Public Defensive Validation
 
-The [GitHub-hosted workflow](.github/workflows/defensive-validation.yml) runs the eleven OAuth grant tests and five original event tests. It also checks that an unchanged regression detects the original event race in a temporary reconstructed baseline. See [the threat model, reproduction method, and planned defensive work](docs/security/defensive-validation-scope.md).
+The [GitHub-hosted workflow](.github/workflows/defensive-validation.yml) runs the eleven OAuth grant tests, five original event tests, and four existing tests through Runner's admission or local HTTP paths. It also checks that an unchanged regression detects the original event race in a temporary reconstructed baseline. See [the threat model, reproduction method, and planned defensive work](docs/security/defensive-validation-scope.md).
