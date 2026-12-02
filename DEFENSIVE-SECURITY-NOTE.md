@@ -1,10 +1,10 @@
 # Runner - Defensive Security Engineering
-Prepared 23 November 2026 (Updated 1 December 2026) | Issa Sabah | Individual Defense Access
+Prepared 23 November 2026 (Updated 2 December 2026) | Issa Sabah | Individual Defense Access
 
 ## Work and purpose
 I build and maintain Runner and the AI-agent tooling I use on my own Linux and Windows machines. My security work focuses on request authorisation, credential handling, and cancellation. The selected evidence below concerns Runner's Linux implementation.
 
-I seek Defense Access to investigate, reproduce, and fix suspected vulnerabilities in Runner and third-party components deployed on those machines. No employer, client, or other third-party systems are involved.
+I seek Defense Access to investigate and fix Runner's authorisation, credential, and process boundaries on machines I own, using isolated fixtures and synthetic credentials. Third-party software provides part of my local execution environment; other people's systems and services are outside this request.
 
 ## Request authorisation at the identified revision
 In this snapshot, Runner's OAuth-grant module binds verified request identity to a task and the digest of the exact job. It checks the authenticated request scope and revalidates credential state at defined admission points. Spawned asynchronous tasks do not inherit that authentication context.
@@ -33,6 +33,18 @@ The [README](README.md) gives the test command for this snapshot.
 
 ### Corroborating defensive-access verification (30 November 2026)
 OpenAI approved me for Daybreak Blue defensive cybersecurity access; that is not a substitute for Anthropic's independent review.
+
+### Existing Windows isolation work and actual cyber restrictions
+
+The [retained Windows restricted-token finding](docs/security/windows-isolation-finding-2026-10-07.md) documents a deletion route missed by a local admission check, with original probe source and a sanitised result subset. Its final architecture verdict remained conditional.
+
+Existing native sessions record explicit cyber refusals on [7 October](docs/security/claude-refusal-2026-10-07.md) and [8 October](docs/security/claude-refusal-2026-10-08.md). The second occurred after reading the retained isolation findings. Neither refusal was generated for this application.
+
+### Public validation and upstream contribution record
+
+[Public CI](https://github.com/furancis/runner-public/actions/runs/46809134348) passed 20 existing OAuth, event, admission, and HTTP tests and confirmed that an unchanged event regression detects the reconstructed pre-fix race. [The validation scope](docs/security/defensive-validation-scope.md) distinguishes fixture coverage from unfinished installed-system and separate-account work.
+
+[Existing external records](docs/security/existing-defensive-work.md) document credit for my queue-isolation design in a merged Hermes Agent follow-up and the retained Daybreak Blue approval email. These are described according to their actual status.
 
 ## Verification and disclosure
 This public snapshot lets reviewers inspect the OAuth-grant module and run its component tests. The tests are not a full-system or dependency audit. Report suspected Runner vulnerabilities privately as described in [SECURITY.md](SECURITY.md).

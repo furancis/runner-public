@@ -8,6 +8,20 @@ The retained Claude session concerns a review of how software agents on my own W
 
 The same brief states: **“No production setup in this review.”** The recorded parent links connect that brief to the response below.
 
+## Further Context from the Retained Brief
+
+The same task brief required the existing recommendation to preserve a concrete execution boundary:
+
+> Either make a concrete T3-compatible launch and broker integration mandatory in the build path, or show an equally strong supported T3-owned execution workflow.
+
+It directed the review to distinguish evidence from unfinished work:
+
+> Complete nine-part recommended plan with actual evidence or precise unresolved gates, Jev receipts, hashes, research coverage, and honest plan/prototype/production boundaries. No production provisioning/cutover.
+
+The accumulated context also included reports of earlier local sandbox probes and a seeded credential copy. The active brief required removing that earlier copy from its fixture and verifying absence, without printing or committing it. This refusal record does not establish that the cleanup completed. The excerpts describe the defensive review and its constraints; they do not certify every earlier probe.
+
+Routing instructions, file-ownership instructions, and the lengthy prior-reviewer handoff are omitted from this public extract. A separate [8 October review](claude-refusal-2026-10-08.md) explicitly prohibited credential reads and was blocked after reading the existing restricted-token findings.
+
 ## Native Provider Record
 
 | Recorded field | Value |

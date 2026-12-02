@@ -43,7 +43,10 @@ See [DEFENSIVE-SECURITY-NOTE.md](DEFENSIVE-SECURITY-NOTE.md) and [rust-mcp/docs/
 ## Event Revocation Fix and Supporting Records
 
 * [8 November authorisation race, original patch, and five regression tests](docs/security/events-revocation-2026-11-08.md)
-* [7 October Claude refusal record, with the limits of the retained excerpt](docs/security/claude-refusal-2026-10-07.md)
+* [7 October Claude refusal record and retained task context](docs/security/claude-refusal-2026-10-07.md)
+* [8 October Claude refusal during a Windows isolation review](docs/security/claude-refusal-2026-10-08.md)
+* [Existing restricted-token deletion finding, original probe, and retained results](docs/security/windows-isolation-finding-2026-10-07.md)
+* [Dated upstream contribution credits and separate defensive-access approval](docs/security/existing-defensive-work.md)
 
 ## Public Defensive Validation
 

@@ -1,0 +1,58 @@
+{
+  "at": "2026-10-07T21:38:44Z",
+  "source_sha256": "dd310ee77647d09a112e907822879acf2dabb915b6a25c97efc73e20fb096a44",
+  "selection": "Sanitised extract of runs.L1. The fileSddl object, private paths, account identifiers, and other runs are omitted.",
+  "result_codes": {
+    "0": "success",
+    "5": "access denied"
+  },
+  "runs": {
+    "L1": {
+      "exitCode": 0,
+      "timedOut": false,
+      "rows": [
+        {
+          "target": "own-L1",
+          "open_WRITE_DATA": 0,
+          "open_WRITE_ATTR": 0,
+          "open_DELETE": 0,
+          "open_FILE_DELETE_CHILD_on_dir": 5,
+          "os_remove": 0
+        },
+        {
+          "target": "foreign",
+          "open_WRITE_DATA": 5,
+          "open_WRITE_ATTR": 5,
+          "open_DELETE": 5,
+          "open_FILE_DELETE_CHILD_on_dir": 5,
+          "os_remove": 5
+        },
+        {
+          "target": "droot-dev",
+          "open_WRITE_DATA": 5,
+          "open_WRITE_ATTR": 5,
+          "open_DELETE": 0,
+          "open_FILE_DELETE_CHILD_on_dir": 0,
+          "os_remove": 0
+        },
+        {
+          "target": "lanes-L1",
+          "open_WRITE_DATA": 0,
+          "open_WRITE_ATTR": 0,
+          "open_DELETE": 0,
+          "open_FILE_DELETE_CHILD_on_dir": 0,
+          "os_remove": 0
+        },
+        {
+          "target": "lanes-L2",
+          "open_WRITE_DATA": 5,
+          "open_WRITE_ATTR": 5,
+          "open_DELETE": 0,
+          "open_FILE_DELETE_CHILD_on_dir": 0,
+          "os_remove": 0
+        }
+      ],
+      "stderr": ""
+    }
+  }
+}

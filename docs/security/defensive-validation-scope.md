@@ -17,7 +17,7 @@ Runner is not a per-command operating-system sandbox. An agent that already has 
 | Durable event writes | Permission withdrawn while a write waits for SQLite, or during a publication filter | Five original [event transaction tests](../../universal/linux/verification/test_event_transactions.py) and the [original fix](events-revocation-2026-11-08.md) |
 | Runner admission | Caller-supplied authority, unavailable host authority, or recovered unguarded work reaching an effect | Three existing tests call Runner's actual `App` and `NativeRuntime` entry points with isolated authority fixtures |
 | Local HTTP proxy | Ambiguous context or invalid requests being forwarded | One existing test sends real HTTP over a Unix socket to the proxy and checks the fixture upstream's observed requests |
-| Host process and account | A Runner-launched process reading synthetic credentials outside its assigned work, or surviving cancellation | Further bounded validation is planned; these component tests do not certify that boundary |
+| Host process and account | A Runner-launched process reading synthetic credentials outside its assigned work, or surviving cancellation | An [existing Windows restricted-token lab](windows-isolation-finding-2026-10-07.md) found a deletion route missed by an admission check. A real separate-account deployment remains unvalidated |
 
 ## Public Reproduction
 
@@ -46,6 +46,8 @@ The workflow additionally selects these four unchanged tests, and fails if any f
 The first three exercise real Runner entry points and assert rejection without queued or filesystem effects. Their host-authority fixtures deliberately refuse authorisation. The fourth starts the real local proxy, sends requests over a Unix socket to a loopback fixture upstream, and asserts that ambiguous context and invalid methods never reach that upstream.
 
 These are bounded negative checks. They do not establish a complete authenticated journey through the installed canonical Control Plane, a positive permission grant followed by revocation during execution, or separate-account OS isolation. The repository's ignored canonical integration tests retain their private-source and delegated-cgroup prerequisites; this workflow does not mark them as passed.
+
+Public run [46809134348](https://github.com/furancis/runner-public/actions/runs/46809134348), on source commit `e7f99e5199b15b0edbb7865ad73365dfb8ba2b3d`, passed all 20 selected existing tests on 2 December 2026. The reconstructed pre-fix event component produced the expected authorisation assertion failure. No source guard or existing test was changed.
 
 ## Next Defensive Work
 
